@@ -3,18 +3,18 @@
 release = true
 
 # All features, in debug mode
-[all_features]
+[default_debug]
+release = false
+
+# Default features, in release mode
+[all_release]
 all-features = true
+release = true
 
-# No std, in debug mode
-[no_std]
-no-default-features = true
-
-# Serde feature, in debug mode
-[default_serde]
-features = "serde_support"
-
-# SQLX feature, in debug mode -- TBD
+# All features, in debug mode
+[all_debug]
+all-features = true
+release = false
 
 # Output Files: Cobertura for machines, HTML for humans.
 [report]
