@@ -32,10 +32,14 @@
 //! ```
 //!
 
-use std::env;
-use std::error::Error;
-use std::fmt::{Display, Formatter};
-use std::path::{Path, PathBuf};
+use core::{
+    error::Error,
+    fmt::{Display, Formatter},
+};
+use std::{
+    env,
+    path::{Path, PathBuf},
+};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types
