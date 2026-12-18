@@ -22,7 +22,7 @@ fn make_partial_search_path() -> SearchPath {
 #[test]
 fn find_file_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find(&PathBuf::from("a.txt"));
+    let result = search_path.find(PathBuf::from("a.txt"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/a.txt"))
@@ -31,7 +31,7 @@ fn find_file_full() {
 #[test]
 fn find_directory_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find(&PathBuf::from("d"));
+    let result = search_path.find(PathBuf::from("d"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/b/d"))
@@ -40,7 +40,7 @@ fn find_directory_full() {
 #[test]
 fn find_file_partial() {
     let search_path = make_partial_search_path();
-    let result = search_path.find(&PathBuf::from("a.txt"));
+    let result = search_path.find(PathBuf::from("a.txt"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/e/f/g/a.txt"))
@@ -49,14 +49,14 @@ fn find_file_partial() {
 #[test]
 fn find_no_file_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find(&PathBuf::from("none.txt"));
+    let result = search_path.find(PathBuf::from("none.txt"));
     assert!(result.is_none());
 }
 
 #[test]
 fn find_all_files_full() {
     let search_path = make_full_search_path();
-    let files = search_path.find_all(&PathBuf::from("a.txt"));
+    let files = search_path.find_all(PathBuf::from("a.txt"));
     assert_eq!(files.len(), 3);
     assert_eq!(
         files,
@@ -71,7 +71,7 @@ fn find_all_files_full() {
 #[test]
 fn find_file_only_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find_file(&PathBuf::from("a.txt"));
+    let result = search_path.find_file(PathBuf::from("a.txt"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/a.txt"))
@@ -80,14 +80,14 @@ fn find_file_only_full() {
 #[test]
 fn find_no_file_only_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find_file(&PathBuf::from("d"));
+    let result = search_path.find_file(PathBuf::from("d"));
     assert!(result.is_none());
 }
 
 #[test]
 fn find_directory_only_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find_directory(&PathBuf::from("d"));
+    let result = search_path.find_directory(PathBuf::from("d"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/b/d"))
@@ -96,14 +96,14 @@ fn find_directory_only_full() {
 #[test]
 fn find_no_directory_only_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find_directory(&PathBuf::from("a.txt"));
+    let result = search_path.find_directory(PathBuf::from("a.txt"));
     assert!(result.is_none());
 }
 
 #[test]
 fn find_path_file_full() {
     let search_path = make_full_search_path();
-    let result = search_path.find(&PathBuf::from("g/a.txt"));
+    let result = search_path.find(PathBuf::from("g/a.txt"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/e/f/g/a.txt"))
@@ -112,7 +112,7 @@ fn find_path_file_full() {
 #[test]
 fn find_filename_partial() {
     let search_path = make_partial_search_path();
-    let result = search_path.find_if_name_only(&PathBuf::from("a.txt"));
+    let result = search_path.find_if_name_only(PathBuf::from("a.txt"));
     assert!(result.is_some());
     let file = result.unwrap();
     assert_eq!(file, PathBuf::from("tests/e/f/g/a.txt"))
@@ -121,6 +121,6 @@ fn find_filename_partial() {
 #[test]
 fn find_filename_with_directory_partial() {
     let search_path = make_partial_search_path();
-    let result = search_path.find_if_name_only(&PathBuf::from("g/a.txt"));
+    let result = search_path.find_if_name_only(PathBuf::from("g/a.txt"));
     assert!(result.is_none());
 }

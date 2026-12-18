@@ -17,7 +17,7 @@ run = "cargo check --all-targets --future-incompat-report --workspace"
 [tasks."lint:clippy"]
 description = "Check the code for any linting issues using cargo clippy"
 alias = "clippy"
-run = "cargo clippy --no-deps --all-targets"
+run = "cargo clippy --no-deps --all-targets --all-targets"
 
 [tasks."lint:format"]
 description = "Format the code using cargo fmt"
