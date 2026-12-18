@@ -111,17 +111,29 @@ be dual licensed as above, without any additional terms or conditions.
 
 ### Version 0.1.5
 
+* Feature: modernize `Cargo.toml`:
+  * `edition` now 2024,
+  * `authors` and `readme` removed,
+  * `includes` added to ignore development files,
+  * lint configuration all held in one place.
+* Build: updated both rust and audit workflows.
+* Build: added cargo deny configuration.
+* Build: added mise task tool/task configuration.
+* Build: added cargo tarpaulin configuration and coverage goal file.
+* Fix: [#1](https://github.com/johnstonskj/rust-search_path/issues/1)
+  Update API to use `AsRef<Path>`.
+
 ### Version 0.1.4
 
-* Added new constructor `path` as a simple shortcut.
+* Feature: Added new constructor `path` as a simple shortcut.
 
 ### Version 0.1.3
 
-* Added implementation of IntoIterator to extract paths.
+* Feature: Added implementation of IntoIterator to extract paths.
 
 ### Version 0.1.2
 
-* Added a dedup method.
+* Feature: Added a dedup method.
 
 ### Version 0.1.1
 
