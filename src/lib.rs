@@ -1,57 +1,36 @@
-/*!
-Provides a very simple search path file finder.
-
-The `SearchPath` type allows for the finding of files using a series of search directories. This is
-akin to the mechanism a shell uses to find executables using the `PATH` environment variable. It
-can be constructed with a search path from an environment variable, from a string, or from a list
-of either string or `Path`/`PathBuf` values. Typically the _find_ methods return the first
-matching file or directory, but the `find_all` method specifically collects and returns a list of
-all matching paths.
-
-# Constructors
-
-The `SearchPath` type also has `From<>` implementations for `PathBuf`, `Vec<PathBuf>`, `Vec<&Path>`,
-`Vec<&str>`, `String`, and `&str`. In the case of vector values, or a single `PathBuf`, each path
-value will be used as-is without trying to split it into components. In the case of individual
-`String` and `&str` values the value will be split using the platform specific path separator
-into individual paths components.
-
-# Example
-
-The following example shows the common pattern of finding an executable command on the command
-line.
-
-```rust
-use search_path::SearchPath;
-use std::path::PathBuf;
-
-fn which_command(cmd_name: &str) -> Option<PathBuf> {
-    let search_path = SearchPath::new("PATH").expect("How do you live with no $PATH?");
-    search_path.find_file(&PathBuf::from(cmd_name))
-}
-```
-
-*/
-
-#![warn(
-    // ---------- Stylistic
-    future_incompatible,
-    nonstandard_style,
-    rust_2018_idioms,
-    trivial_casts,
-    trivial_numeric_casts,
-    // ---------- Public
-    missing_debug_implementations,
-    missing_docs,
-    unreachable_pub,
-    // ---------- Unsafe
-    unsafe_code,
-    // ---------- Unused
-    unused_extern_crates,
-    unused_import_braces,
-    unused_qualifications,
-    unused_results,
-)]
+//!
+//! Provides a very simple search path file finder.
+//!
+//! The `SearchPath` type allows for the finding of files using a series of search directories. This is
+//! akin to the mechanism a shell uses to find executables using the `PATH` environment variable. It
+//! can be constructed with a search path from an environment variable, from a string, or from a list
+//! of either string or `Path`/`PathBuf` values. Typically the _find_ methods return the first
+//! matching file or directory, but the `find_all` method specifically collects and returns a list of
+//! all matching paths.
+//!
+//! # Constructors
+//!
+//! The `SearchPath` type also has `From<>` implementations for `PathBuf`, `Vec<PathBuf>`, `Vec<&Path>`,
+//! `Vec<&str>`, `String`, and `&str`. In the case of vector values, or a single `PathBuf`, each path
+//! value will be used as-is without trying to split it into components. In the case of individual
+//! `String` and `&str` values the value will be split using the platform specific path separator
+//! into individual paths components.
+//!
+//! # Example
+//!
+//! The following example shows the common pattern of finding an executable command on the command
+//! line.
+//!
+//! ```rust
+//! use search_path::SearchPath;
+//! use std::path::PathBuf;
+//!
+//! fn which_command(cmd_name: &str) -> Option<PathBuf> {
+//!     let search_path = SearchPath::new("PATH").expect("How do you live with no $PATH?");
+//!     search_path.find_file(&PathBuf::from(cmd_name))
+//! }
+//! ```
+//!
 
 use std::env;
 use std::error::Error;
@@ -66,7 +45,7 @@ use std::path::{Path, PathBuf};
 /// This is the search path itself, it wraps a list of file paths which can then be used to find
 /// file system entries. See the [module](index.html) description for an overview.
 ///
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct SearchPath {
     paths: Vec<PathBuf>,
 }
@@ -100,14 +79,6 @@ enum FindKind {
 // Implementations
 // ------------------------------------------------------------------------------------------------
 
-impl Default for SearchPath {
-    fn default() -> Self {
-        Self {
-            paths: Default::default(),
-        }
-    }
-}
-
 impl Display for SearchPath {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(
@@ -137,7 +108,7 @@ impl From<Vec<PathBuf>> for SearchPath {
 impl From<Vec<&Path>> for SearchPath {
     fn from(vs: Vec<&Path>) -> Self {
         Self {
-            paths: vs.iter().map(|p| PathBuf::from(p)).collect(),
+            paths: vs.iter().map(PathBuf::from).collect(),
         }
     }
 }
@@ -145,16 +116,7 @@ impl From<Vec<&Path>> for SearchPath {
 impl From<Vec<&str>> for SearchPath {
     fn from(vs: Vec<&str>) -> Self {
         Self {
-            paths: vs
-                .iter()
-                .filter_map(|p| {
-                    if p.trim().is_empty() {
-                        None
-                    } else {
-                        Some(PathBuf::from(p))
-                    }
-                })
-                .collect(),
+            paths: vs.iter().map(PathBuf::from).collect(),
         }
     }
 }
@@ -167,7 +129,11 @@ impl From<String> for SearchPath {
 
 impl From<&str> for SearchPath {
     fn from(s: &str) -> Self {
-        Self::from(s.split(PATH_SEPARATOR_CHAR).collect::<Vec<&str>>())
+        Self::from(
+            s.split(PATH_SEPARATOR_CHAR)
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<&str>>(),
+        )
     }
 }
 
@@ -270,18 +236,18 @@ impl SearchPath {
     /// Return the first file system entity, either file or directory, found in the search path, or
     /// `None`.
     ///
-    pub fn find(&self, file_name: &Path) -> Option<PathBuf> {
+    pub fn find<P: AsRef<Path>>(&self, file_name: P) -> Option<PathBuf> {
         self.find_something(file_name, FindKind::Any)
     }
 
     ///
     /// Return all the file system entities, either file or directory, found in the search path.
     ///
-    pub fn find_all(&self, file_name: &Path) -> Vec<PathBuf> {
+    pub fn find_all<P: AsRef<Path>>(&self, file_name: P) -> Vec<PathBuf> {
         let mut results: Vec<PathBuf> = Default::default();
         for path in &self.paths {
             let mut path = PathBuf::from(path);
-            path.push(file_name);
+            path.push(file_name.as_ref());
             if path.exists() {
                 results.push(path);
             }
@@ -292,14 +258,14 @@ impl SearchPath {
     ///
     /// Return the first _file_ found in the search path, or `None`.
     ///
-    pub fn find_file(&self, file_name: &Path) -> Option<PathBuf> {
+    pub fn find_file<P: AsRef<Path>>(&self, file_name: P) -> Option<PathBuf> {
         self.find_something(file_name, FindKind::File)
     }
 
     ///
     /// Return the first _directory_ found in the search path, or `None`.
     ///
-    pub fn find_directory(&self, file_name: &Path) -> Option<PathBuf> {
+    pub fn find_directory<P: AsRef<Path>>(&self, file_name: P) -> Option<PathBuf> {
         self.find_something(file_name, FindKind::Directory)
     }
 
@@ -308,18 +274,18 @@ impl SearchPath {
     /// consider `file_name` if it is not a path, if it has any path components the method
     /// will also return `None`.
     ///
-    pub fn find_if_name_only(&self, file_name: &Path) -> Option<PathBuf> {
-        if let Some(_) = file_name.parent() {
+    pub fn find_if_name_only<P: AsRef<Path>>(&self, file_name: P) -> Option<PathBuf> {
+        if file_name.as_ref().parent().is_some() {
             self.find(file_name)
         } else {
             None
         }
     }
 
-    fn find_something(&self, file_name: &Path, kind: FindKind) -> Option<PathBuf> {
+    fn find_something<P: AsRef<Path>>(&self, file_name: P, kind: FindKind) -> Option<PathBuf> {
         for path in &self.paths {
             let mut path = PathBuf::from(path);
-            path.push(file_name);
+            path.push(file_name.as_ref());
             if (kind == FindKind::Any && path.exists())
                 || (kind == FindKind::File && path.is_file())
                 || (kind == FindKind::Directory && path.is_dir())

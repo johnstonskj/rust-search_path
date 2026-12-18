@@ -42,12 +42,14 @@ fn test_no_env_var_or_default() {
 #[test]
 fn test_ignore_empty() {
     let search_path = SearchPath::new_or("UNLIKELY_THIS_VAR_EXISTS", "");
+    println!("{search_path:?}");
     assert_eq!(search_path.len(), 0);
 }
 
 #[test]
 fn test_ignore_empty_split() {
     let search_path = SearchPath::new_or("UNLIKELY_THIS_VAR_EXISTS", NOT_SO_SIMPLE_PATH);
+    println!("{search_path:?}");
     assert_correct(&search_path);
 }
 
