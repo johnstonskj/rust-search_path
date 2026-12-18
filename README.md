@@ -9,7 +9,7 @@ Provides a very simple search path file finder.
 [![GitHub stars](https://img.shields.io/github/stars/johnstonskj/rust-search_path.svg)](https://github.com/johnstonskj/rust-search_path/stargazers)
 
 [![Rust Workflow](https://github.com/johnstonskj/rust-search_path/actions/workflows/rust.yml/badge.svg)](<https://github.com/johnstonskj/rust-search_path/actions/workflows/rust.yml>)
-[![Security Audit Workflow](https://github.com/johnstonskj/rust-search_path/actions/workflows/security-audit.yml/badge.svg)](<https://github.com/johnstonskj/rust-search_path/actions/workflows/security-audit.yml>)
+[![Security Audit Workflow](https://github.com/johnstonskj/rust-search_path/actions/workflows/cargo-audit.yml/badge.svg)](<https://github.com/johnstonskj/rust-search_path/actions/workflows/cargo-audit.yml>)
 [![Coverage Status](https://codecov.io/github/johnstonskj/rust-search_path/graph/badge.svg?token=1HGN6M4KIT)](<https://codecov.io/github/johnstonskj/rust-search_path>)
 [![docs.rs](https://docs.rs/search_path/badge.svg)](https://docs.rs/search_path)
 
